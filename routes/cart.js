@@ -6,7 +6,7 @@ let cart = []; // In-memory cart storage
 
 // GET /cart - Returns the cart
 router.get("/", (req, res) => {
-  res.json(cart);
+  res.send("load cart");
 });
 
 // POST /cart - Creates a new order from the cart

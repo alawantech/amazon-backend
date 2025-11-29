@@ -1,5 +1,7 @@
 const express = require("express");
 const router = express.Router();
+const products = require("../data/products");
+const crypto = require("crypto");
 
 let orders = []; // In-memory storage for orders
 
@@ -16,21 +18,32 @@ router.post("/", (req, res) => {
     return res.status(400).send("Invalid cart data.");
   }
 
+  // Validate products exist and compute total
+  let totalCostCents = 0;
+  for (const item of cart) {
+    const prod = products.find((p) => p.id === item.productId);
+    if (!prod) {
+      return res.status(400).json({ message: `Product not found: ${item.productId}` });
+    }
+    const qty = Number(item.quantity) || 0;
+    totalCostCents += prod.priceCents * qty;
+  }
+
+  const productsInOrder = cart.map((item) => ({
+    productId: item.productId,
+    quantity: item.quantity,
+    estimatedDeliveryTime: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+  }));
+
   const newOrder = {
-    id: `order-${Date.now()}`,
+    id: typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `order-${Date.now()}`,
     orderTime: new Date().toISOString(),
-    totalCostCents: cart.reduce((total, item) => total + item.quantity * 1000, 0), // Example calculation
-    products: cart.map((item) => ({
-      productId: item.productId,
-      quantity: item.quantity,
-      estimatedDeliveryTime: new Date(
-        Date.now() + 3 * 24 * 60 * 60 * 1000
-      ).toISOString(),
-    })),
+    totalCostCents,
+    products: productsInOrder,
   };
 
   orders.push(newOrder);
-  res.json(newOrder);
+  res.status(201).json(newOrder);
 });
 
 module.exports = router;
