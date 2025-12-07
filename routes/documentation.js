@@ -106,7 +106,7 @@ Documentation page:
           <h2>GET /cart</h2>
           <p><strong>Description:</strong> Loads a fake cart.</p>
           <p><strong>Response:</strong></p>
-          <pre>[]</pre>
+          <pre>load cart</pre>
           <a href="#title" class="back-to-top">Back to top</a>
         </div>
 
